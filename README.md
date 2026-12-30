@@ -33,9 +33,15 @@ pip install numpy scipy matplotlib
 | `damping` | `0.2` | Damping coefficient ($b$) |
 | `gravity_factor` | `9.81` | Gravitational acceleration ratio ($g/L$) |
 
+## Implementation Details
+
+- **Floating-Point Tolerance (`+ 1e-9`):** In `euler_pendulum`, the loop condition `while t + dt <= tf + 1e-9:` adds a tiny tolerance buffer ($10^{-9}$) to `tf`. Repeatedly adding decimal step sizes like `0.01` in binary floating-point arithmetic can cause accumulated rounding errors (e.g., `10.000000000000016`), which would otherwise terminate the loop one step early before reaching $t = 10.0\text{ s}$.
+- **Modular Entry Point (`if __name__ == "__main__":`):** Wrapping the simulation execution and Matplotlib plotting logic inside this guard ensures the script only runs when executed directly. Other Python scripts can safely import `pendulum_ode` or `euler_pendulum` for reuse without triggering simulations or blocking plot windows.
+- **Smooth Reference Sampling (`t_eval`):** The `solve_ivp` baseline evaluates 500 evenly spaced points via `np.linspace(t0, tf, 500)`, ensuring a smooth continuous curve for visual comparison against coarser Euler step sizes.
+
 ## Usage
 
-Run the script from your terminal (replace `pendulum.py` with your actual filename):
+Run the script from your terminal:
 
 ```bash
 python pendulum.py
@@ -49,3 +55,4 @@ Running the script generates two outputs:
 2. **Comparison Plot (`pendulum_comparison.png`):** Saves a 150 DPI graph plotting angle ($\theta$) vs. time ($t$) for the reference solution and all three Euler approximations.
 
 ![Damped Pendulum: Euler vs solve_ivp](pendulum_comparison.png)
+
